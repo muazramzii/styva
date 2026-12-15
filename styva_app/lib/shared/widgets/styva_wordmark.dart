@@ -14,7 +14,7 @@ class StyvaWordmark extends StatelessWidget {
   const StyvaWordmark({super.key, this.size = 22, this.color = AppColors.charcoal});
 
   /// Light wordmark for dark backgrounds (e.g. the splash screen).
-  const StyvaWordmark.light({super.key, this.size = 22}) : color = AppColors.ivory;
+  const StyvaWordmark.light({super.key, this.size = 22}) : color = AppColors.background;
 
   final double size;
   final Color color;

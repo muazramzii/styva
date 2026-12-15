@@ -27,9 +27,9 @@ void main() {
     test('uses the STYVA palette for primary actions and pages', () {
       final theme = AppTheme.lightTheme;
       expect(theme.colorScheme.primary, AppColors.charcoal);
-      expect(theme.colorScheme.onPrimary, AppColors.ivory);
-      expect(theme.scaffoldBackgroundColor, AppColors.ivory);
-      expect(theme.colorScheme.secondary, AppColors.sand);
+      expect(theme.colorScheme.onPrimary, AppColors.background);
+      expect(theme.scaffoldBackgroundColor, AppColors.background);
+      expect(theme.colorScheme.secondary, AppColors.stone);
     });
   });
 

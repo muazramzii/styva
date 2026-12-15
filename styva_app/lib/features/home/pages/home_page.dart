@@ -151,7 +151,7 @@ class _EditorialHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('THE COLLECTION', style: AppTypography.eyebrow.copyWith(color: AppColors.sandDark)),
+          Text('THE COLLECTION', style: AppTypography.eyebrow.copyWith(color: AppColors.stoneDark)),
           const SizedBox(height: AppSpacing.sm),
           Text('Modern essentials,\nthoughtfully chosen.', style: textTheme.displaySmall),
           const SizedBox(height: AppSpacing.sm),

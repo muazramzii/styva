@@ -4,8 +4,8 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// The STYVA Material 3 theme: ivory pages, white surfaces, charcoal for
-/// primary actions and text, warm sand used sparingly. Component themes live
+/// The STYVA Material 3 theme: white pages and surfaces, charcoal for
+/// primary actions and text, neutral grey used sparingly. Component themes live
 /// here so screens don't hand-style buttons, fields or chips.
 class AppTheme {
   AppTheme._();
@@ -13,14 +13,14 @@ class AppTheme {
   static const ColorScheme colorScheme = ColorScheme(
     brightness: Brightness.light,
     primary: AppColors.charcoal,
-    onPrimary: AppColors.ivory,
+    onPrimary: AppColors.background,
     primaryContainer: AppColors.surfaceMuted,
     onPrimaryContainer: AppColors.charcoal,
-    secondary: AppColors.sand,
+    secondary: AppColors.stone,
     onSecondary: AppColors.charcoal,
-    secondaryContainer: AppColors.sand,
+    secondaryContainer: AppColors.stone,
     onSecondaryContainer: AppColors.charcoal,
-    tertiary: AppColors.sandDark,
+    tertiary: AppColors.stoneDark,
     onTertiary: AppColors.white,
     tertiaryContainer: AppColors.surfaceMuted,
     onTertiaryContainer: AppColors.charcoal,
@@ -33,7 +33,7 @@ class AppTheme {
     onSurfaceVariant: AppColors.textSecondary,
     surfaceContainerLowest: AppColors.white,
     surfaceContainerLow: AppColors.white,
-    surfaceContainer: AppColors.ivory,
+    surfaceContainer: AppColors.background,
     surfaceContainerHigh: AppColors.surfaceMuted,
     surfaceContainerHighest: AppColors.surfaceMuted,
     outline: AppColors.outline,
@@ -41,8 +41,8 @@ class AppTheme {
     shadow: Color(0x1A000000),
     scrim: Color(0x66000000),
     inverseSurface: AppColors.charcoal,
-    onInverseSurface: AppColors.ivory,
-    inversePrimary: AppColors.sand,
+    onInverseSurface: AppColors.background,
+    inversePrimary: AppColors.stone,
     surfaceTint: Colors.transparent,
   );
 
@@ -54,7 +54,7 @@ class AppTheme {
     const buttonPadding = EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md);
     const buttonMinSize = Size(64, AppSpacing.buttonHeight);
 
-    // Primary (filled/elevated) buttons: charcoal with ivory text; disabled
+    // Primary (filled/elevated) buttons: charcoal with white text; disabled
     // keeps 3.9:1 text contrast instead of Material's faint default.
     final primaryButtonStyle = ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(buttonMinSize),
@@ -66,7 +66,7 @@ class AppTheme {
         (states) => states.contains(WidgetState.disabled) ? AppColors.surfaceMuted : AppColors.charcoal,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled) ? AppColors.disabledText : AppColors.ivory,
+        (states) => states.contains(WidgetState.disabled) ? AppColors.disabledText : AppColors.background,
       ),
       overlayColor: const WidgetStatePropertyAll(Color(0x1FF6F3EE)),
     );
@@ -95,8 +95,8 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.ivory,
-      canvasColor: AppColors.ivory,
+      scaffoldBackgroundColor: AppColors.background,
+      canvasColor: AppColors.background,
       fontFamily: AppTypography.sans,
       textTheme: text,
       dividerColor: AppColors.border,
@@ -104,7 +104,7 @@ class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.charcoal,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -194,11 +194,11 @@ class AppTheme {
         backgroundColor: AppColors.white,
         selectedColor: AppColors.charcoal,
         disabledColor: AppColors.surfaceMuted,
-        checkmarkColor: AppColors.ivory,
+        checkmarkColor: AppColors.background,
         side: const BorderSide(color: AppColors.outline),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md))),
         labelStyle: text.labelLarge?.copyWith(letterSpacing: 0.3),
-        secondaryLabelStyle: text.labelLarge?.copyWith(color: AppColors.ivory, letterSpacing: 0.3),
+        secondaryLabelStyle: text.labelLarge?.copyWith(color: AppColors.background, letterSpacing: 0.3),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
         showCheckmark: false,
       ),
@@ -209,8 +209,8 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.charcoal,
-        contentTextStyle: text.bodyMedium?.copyWith(color: AppColors.ivory),
-        actionTextColor: AppColors.sand,
+        contentTextStyle: text.bodyMedium?.copyWith(color: AppColors.background),
+        actionTextColor: AppColors.stone,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md))),
       ),
@@ -232,12 +232,12 @@ class AppTheme {
         fillColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? AppColors.charcoal : Colors.transparent,
         ),
-        checkColor: const WidgetStatePropertyAll(AppColors.ivory),
+        checkColor: const WidgetStatePropertyAll(AppColors.background),
         side: const BorderSide(color: AppColors.outline, width: 1.5),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppColors.ivory : AppColors.outline,
+          (states) => states.contains(WidgetState.selected) ? AppColors.background : AppColors.outline,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? AppColors.charcoal : AppColors.surfaceMuted,
@@ -248,7 +248,7 @@ class AppTheme {
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.charcoal,
-        foregroundColor: AppColors.ivory,
+        foregroundColor: AppColors.background,
         elevation: 1,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md))),
       ),
@@ -257,7 +257,7 @@ class AppTheme {
           color: AppColors.charcoal,
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
         ),
-        textStyle: text.bodySmall?.copyWith(color: AppColors.ivory),
+        textStyle: text.bodySmall?.copyWith(color: AppColors.background),
       ),
     );
   }
