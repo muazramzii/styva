@@ -183,6 +183,22 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 
+# Logging
+# Django only logs request errors to the console when DEBUG is on. Send them
+# to stdout always so a 500 in production leaves a traceback in the host's logs.
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+    },
+}
+
+
 # Django REST Framework
 
 REST_FRAMEWORK = {
