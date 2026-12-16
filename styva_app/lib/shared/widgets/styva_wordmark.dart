@@ -3,13 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
-/// The STYVA name as a typographic wordmark.
+/// The STYVA logo: the "S" mark followed by the name in the display face.
 ///
-/// INTERIM: this is set in the brand's display face with restrained tracking as a
-/// stand-in. It is not the final logo artwork. When the clean logo files are
-/// delivered (see assets/brand/README.md), replace the [Text] below with an
-/// image of `styva_wordmark_dark` / `styva_wordmark_light`; every screen
-/// already goes through this widget, so nothing else needs to change.
+/// Every screen goes through this widget, so the logo is changed here only.
 class StyvaWordmark extends StatelessWidget {
   const StyvaWordmark({
     super.key,
@@ -30,18 +26,30 @@ class StyvaWordmark extends StatelessWidget {
       label: 'STYVA',
       header: true,
       excludeSemantics: true,
-      child: Text(
-        'STYVA',
-        textScaler: TextScaler.noScaling, // a logo keeps its proportions
-        maxLines: 1,
-        style: TextStyle(
-          fontFamily: AppTypography.display,
-          fontSize: size,
-          height: 1,
-          letterSpacing: size * 0.04,
-          fontWeight: FontWeight.w800,
-          color: color,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/brand/styva_mark.png',
+            height: size * 1.25,
+            color: color, // one black mark, tinted for dark backgrounds
+            filterQuality: FilterQuality.medium,
+          ),
+          SizedBox(width: size * 0.35),
+          Text(
+            'STYVA',
+            textScaler: TextScaler.noScaling, // a logo keeps its proportions
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AppTypography.display,
+              fontSize: size,
+              height: 1,
+              letterSpacing: size * 0.04,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

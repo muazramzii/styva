@@ -49,6 +49,7 @@ flutter:
   assets:
     - .env
     - assets/products/
+    - assets/brand/styva_mark.png
     - assets/brands/
     - assets/banners/
     - assets/icons/
