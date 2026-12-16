@@ -87,8 +87,15 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SliverToBoxAdapter(child: _EditorialHeader()),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
-                child: _SearchEntry(onTap: () => context.push(AppRoutes.discover)),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                ),
+                child: _SearchEntry(
+                  onTap: () => context.push(AppRoutes.discover),
+                ),
               ),
             ),
             if (categories.isNotEmpty)
@@ -128,7 +135,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               empty: StateMessage(
                 icon: Icons.checkroom_outlined,
                 title: hasFilters ? 'Nothing matches yet' : 'No products yet',
-                message: hasFilters ? 'Try another category or brand.' : 'New pieces will appear here soon.',
+                message: hasFilters
+                    ? 'Try another category or brand.'
+                    : 'New pieces will appear here soon.',
                 actionLabel: hasFilters ? 'Clear filters' : null,
                 onAction: hasFilters ? _clearFilters : null,
               ),
@@ -147,17 +156,22 @@ class _EditorialHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.xl,
+        AppSpacing.page,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('THE COLLECTION', style: AppTypography.eyebrow.copyWith(color: AppColors.stoneDark)),
-          const SizedBox(height: AppSpacing.sm),
-          Text('Modern essentials,\nthoughtfully chosen.', style: textTheme.displaySmall),
+          Text('New arrivals', style: textTheme.displaySmall),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Unisex pieces from the brands you love.',
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            'Unisex clothing, selected for everyday wear.',
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -189,14 +203,22 @@ class _SearchEntry extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                  const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Text(
                     'Search products',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -218,13 +240,19 @@ class _FiltersUnavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.sm, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.lg,
+        AppSpacing.sm,
+        0,
+      ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               'Some filters could not be loaded.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Reload filters')),
@@ -254,9 +282,17 @@ class _FilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chips = <Widget>[
-      ChoiceChip(label: Text(allLabel), selected: selected == null, onSelected: (_) => onSelected(null)),
+      ChoiceChip(
+        label: Text(allLabel),
+        selected: selected == null,
+        onSelected: (_) => onSelected(null),
+      ),
       for (final (slug, name) in options)
-        ChoiceChip(label: Text(name), selected: selected == slug, onSelected: (_) => onSelected(slug)),
+        ChoiceChip(
+          label: Text(name),
+          selected: selected == slug,
+          onSelected: (_) => onSelected(slug),
+        ),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
@@ -273,7 +309,11 @@ class _FilterRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: Row(
               children: [
-                for (final chip in chips) Padding(padding: const EdgeInsets.only(right: AppSpacing.sm), child: chip),
+                for (final chip in chips)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: chip,
+                  ),
               ],
             ),
           ),

@@ -19,7 +19,11 @@ class ProductCard extends StatelessWidget {
   /// own, so it stays right with non-linear font scaling.
   static double textBlockHeight(TextScaler scaler) {
     const gaps = AppSpacing.sm + 2 + AppSpacing.xs;
-    return gaps + scaler.scale(11) * 1.4 + 2 * scaler.scale(14) * 1.45 + scaler.scale(15) * 1.4 + 2;
+    return gaps +
+        scaler.scale(11) * 1.4 +
+        2 * scaler.scale(14) * 1.45 +
+        scaler.scale(15) * 1.4 +
+        2;
   }
 
   @override
@@ -27,7 +31,8 @@ class ProductCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
       button: true,
-      label: '${product.brand.name} ${product.name}, ${formatMoney(product.price)}',
+      label:
+          '${product.brand.name} ${product.name}, ${formatMoney(product.price)}',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -36,22 +41,35 @@ class ProductCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ProductImage(url: product.image, label: product.brand.name, borderRadius: AppRadius.md),
+            ProductImage(
+              url: product.image,
+              label: product.brand.name,
+              borderRadius: AppRadius.md,
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               product.brand.name.toUpperCase(),
-              style: AppTypography.eyebrow,
+              style: AppTypography.brand,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
-            Text(product.name, style: textTheme.bodyMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(
+              product.name,
+              style: textTheme.bodyMedium,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(height: AppSpacing.xs),
             // One line always: shrinks on very narrow tiles / huge text rather than wrapping.
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(formatMoney(product.price), style: AppTypography.price, maxLines: 1),
+              child: Text(
+                formatMoney(product.price),
+                style: AppTypography.price,
+                maxLines: 1,
+              ),
             ),
           ],
         ),
