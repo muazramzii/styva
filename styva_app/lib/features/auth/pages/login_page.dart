@@ -28,7 +28,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   void _submit() {
     if (_formKey.currentState!.validate()) {
-      ref.read(authProvider.notifier).login(email: _emailController.text.trim(), password: _passwordController.text);
+      ref
+          .read(authProvider.notifier)
+          .login(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
     }
   }
 
@@ -52,7 +57,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email],
               validator: (value) {
-                if (value == null || value.trim().isEmpty) return 'Email is required';
+                if (value == null || value.trim().isEmpty)
+                  return 'Email is required';
                 if (!value.contains('@')) return 'Enter a valid email';
                 return null;
               },
@@ -66,7 +72,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               autofillHints: const [AutofillHints.password],
               onFieldSubmitted: (_) => isLoading ? null : _submit(),
               validator: (value) {
-                if (value == null || value.isEmpty) return 'Password is required';
+                if (value == null || value.isEmpty)
+                  return 'Password is required';
                 return null;
               },
             ),
@@ -77,8 +84,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: isLoading ? const ButtonSpinner() : const Text('Sign In'),
             ),
             TextButton(
-              onPressed: () => context.go(AppRoutes.register),
+              onPressed: () {
+                final from =
+                    GoRouterState.of(context).uri.queryParameters['from'];
+                context.go(
+                  from == null
+                      ? AppRoutes.register
+                      : '${AppRoutes.register}?from=${Uri.encodeComponent(from)}',
+                );
+              },
               child: const Text("Don't have an account? Register"),
+            ),
+            TextButton(
+              onPressed: () => context.go(AppRoutes.home),
+              child: const Text('Continue shopping'),
             ),
           ],
         ),

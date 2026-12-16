@@ -14,6 +14,7 @@ import '../../../models/product_model.dart';
 import '../../../models/variant_model.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/product_provider.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../providers/wishlist_provider.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/product_image.dart';
@@ -45,10 +46,18 @@ class _ProductPageState extends ConsumerState<ProductPage> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _addToWishlist(ProductModel product) async {
+    if (!ref.read(isSignedInProvider)) {
+      context.go(
+        '${AppRoutes.login}?from=${Uri.encodeComponent('/product/${product.id}')}',
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
     try {
       await ref.read(wishlistProvider.notifier).add(product.id);
@@ -61,6 +70,12 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   }
 
   Future<void> _addToCart(ProductModel product) async {
+    if (!ref.read(isSignedInProvider)) {
+      context.go(
+        '${AppRoutes.login}?from=${Uri.encodeComponent('/product/${product.id}')}',
+      );
+      return;
+    }
     if (product.variants.isNotEmpty) {
       final variant = _variantFor(product, _selectedColor, _selectedSize);
       if (variant == null) {
@@ -76,7 +91,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     final variant = _variantFor(product, _selectedColor, _selectedSize);
     setState(() => _isSubmitting = true);
     try {
-      await ref.read(cartProvider.notifier).addItem(variantId: variant!.id, quantity: _quantity);
+      await ref
+          .read(cartProvider.notifier)
+          .addItem(variantId: variant!.id, quantity: _quantity);
       _showMessage('Added to cart');
     } catch (e) {
       _showMessage(extractApiErrorMessage(e));
@@ -132,10 +149,15 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                     _selectedSize = size;
                     _quantity = 1;
                   }),
-              onQuantityChanged: (quantity) => setState(() => _quantity = quantity),
+              onQuantityChanged:
+                  (quantity) => setState(() => _quantity = quantity),
               onAddToWishlist: () => _addToWishlist(product),
               onAddToCart: () => _addToCart(product),
-              selectedVariant: _variantFor(product, _selectedColor, _selectedSize),
+              selectedVariant: _variantFor(
+                product,
+                _selectedColor,
+                _selectedSize,
+              ),
             ),
       ),
     );
@@ -174,9 +196,18 @@ class _ProductDetailBody extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final hasVariants = product.variants.isNotEmpty;
     final colors = product.variants.map((v) => v.color).toSet().toList();
-    final sizesForColor = product.variants.where((v) => v.color == selectedColor).map((v) => v.size).toSet().toList();
+    final sizesForColor =
+        product.variants
+            .where((v) => v.color == selectedColor)
+            .map((v) => v.size)
+            .toSet()
+            .toList();
 
-    final canAddToCart = isSubmitting ? false : !hasVariants || (selectedVariant != null && selectedVariant!.stock > 0);
+    final canAddToCart =
+        isSubmitting
+            ? false
+            : !hasVariants ||
+                (selectedVariant != null && selectedVariant!.stock > 0);
 
     final description = product.description?.trim() ?? '';
 
@@ -192,7 +223,10 @@ class _ProductDetailBody extends StatelessWidget {
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final maxHeight = MediaQuery.sizeOf(context).height * 0.55;
-                    final height = (constraints.maxWidth * 5 / 4).clamp(0.0, maxHeight);
+                    final height = (constraints.maxWidth * 5 / 4).clamp(
+                      0.0,
+                      maxHeight,
+                    );
                     return SizedBox(
                       height: height,
                       child: ProductImage(
@@ -204,15 +238,26 @@ class _ProductDetailBody extends StatelessWidget {
                   },
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, AppSpacing.xl),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.xl,
+                    AppSpacing.page,
+                    AppSpacing.xl,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(product.brand.name.toUpperCase(), style: AppTypography.eyebrow),
+                      Text(
+                        product.brand.name.toUpperCase(),
+                        style: AppTypography.eyebrow,
+                      ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(product.name, style: textTheme.headlineMedium),
                       const SizedBox(height: AppSpacing.sm),
-                      Text(formatMoney(product.price), style: AppTypography.price.copyWith(fontSize: 18)),
+                      Text(
+                        formatMoney(product.price),
+                        style: AppTypography.price.copyWith(fontSize: 18),
+                      ),
                       if (hasVariants) ...[
                         const SizedBox(height: AppSpacing.xl),
                         _OptionLabel(label: 'Color', value: selectedColor),
@@ -237,7 +282,9 @@ class _ProductDetailBody extends StatelessWidget {
                         if (selectedColor == null)
                           Text(
                             'Select a color first',
-                            style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           )
                         else
                           Wrap(
@@ -256,7 +303,8 @@ class _ProductDetailBody extends StatelessWidget {
                           ),
                         const SizedBox(height: AppSpacing.lg),
                         _Availability(variant: selectedVariant),
-                        if (selectedVariant != null && selectedVariant!.stock > 0) ...[
+                        if (selectedVariant != null &&
+                            selectedVariant!.stock > 0) ...[
                           const SizedBox(height: AppSpacing.lg),
                           _QuantityStepper(
                             quantity: quantity,
@@ -295,7 +343,10 @@ class _ProductDetailBody extends StatelessWidget {
 /// fit in full; at large text sizes or on narrow screens they stack, primary
 /// action first, so neither label is cut off.
 class _ActionButtons extends StatelessWidget {
-  const _ActionButtons({required this.onAddToWishlist, required this.onAddToCart});
+  const _ActionButtons({
+    required this.onAddToWishlist,
+    required this.onAddToCart,
+  });
 
   static const _wishlistLabel = 'Add to Wishlist';
   static const _cartLabel = 'Add to Cart';
@@ -321,24 +372,39 @@ class _ActionButtons extends StatelessWidget {
           return width;
         }
 
-        final widestLabel = math.max(widthOf(_wishlistLabel), widthOf(_cartLabel));
+        final widestLabel = math.max(
+          widthOf(_wishlistLabel),
+          widthOf(_cartLabel),
+        );
         final halfWidth = (constraints.maxWidth - AppSpacing.md) / 2;
         final fitsSideBySide = widestLabel + 2 * AppSpacing.md <= halfWidth;
 
         final wishlist = OutlinedButton(
           style: _barButtonPadding,
           onPressed: onAddToWishlist,
-          child: const Text(_wishlistLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: const Text(
+            _wishlistLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         );
         final cart = ElevatedButton(
           style: _barButtonPadding,
           onPressed: onAddToCart,
-          child: const Text(_cartLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: const Text(
+            _cartLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         );
 
         if (fitsSideBySide) {
           return Row(
-            children: [Expanded(child: wishlist), const SizedBox(width: AppSpacing.md), Expanded(child: cart)],
+            children: [
+              Expanded(child: wishlist),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: cart),
+            ],
           );
         }
         return Column(
@@ -353,7 +419,11 @@ class _ActionButtons extends StatelessWidget {
 
 // Two buttons share the bar, so trim the theme's generous side padding to
 // give the labels as much room as possible.
-const _barButtonPadding = ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.md)));
+const _barButtonPadding = ButtonStyle(
+  padding: WidgetStatePropertyAll(
+    EdgeInsets.symmetric(horizontal: AppSpacing.md),
+  ),
+);
 
 /// "COLOR · Black" style label above an option group.
 class _OptionLabel extends StatelessWidget {
@@ -370,7 +440,10 @@ class _OptionLabel extends StatelessWidget {
         style: AppTypography.eyebrow,
         children: [
           if (value != null)
-            TextSpan(text: '  ·  $value', style: AppTypography.eyebrow.copyWith(color: AppColors.charcoal)),
+            TextSpan(
+              text: '  ·  $value',
+              style: AppTypography.eyebrow.copyWith(color: AppColors.charcoal),
+            ),
         ],
       ),
     );
@@ -387,7 +460,10 @@ class _Availability extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final v = variant;
     if (v == null) {
-      return Text('Choose a color and size to see availability', style: textTheme.bodySmall);
+      return Text(
+        'Choose a color and size to see availability',
+        style: textTheme.bodySmall,
+      );
     }
     final inStock = v.stock > 0;
     return Row(
@@ -411,7 +487,11 @@ class _Availability extends StatelessWidget {
 }
 
 class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({required this.quantity, required this.max, required this.onChanged});
+  const _QuantityStepper({
+    required this.quantity,
+    required this.max,
+    required this.onChanged,
+  });
 
   final int quantity;
   final int max;

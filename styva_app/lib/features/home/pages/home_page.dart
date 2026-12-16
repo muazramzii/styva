@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../providers/product_provider.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/product_grid.dart';
 import '../../../shared/widgets/state_message.dart';
 import '../../../shared/widgets/styva_wordmark.dart';
@@ -32,6 +33,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final signedIn = ref.watch(isSignedInProvider);
     final productsAsync = ref.watch(productListProvider(_query));
     final categoriesAsync = ref.watch(categoryProvider);
     final brandsAsync = ref.watch(brandProvider);
@@ -48,26 +50,34 @@ class _HomePageState extends ConsumerState<HomePage> {
         titleSpacing: AppSpacing.page,
         title: const StyvaWordmark(),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.favorite_border),
-            tooltip: 'Wishlist',
-            onPressed: () => context.push(AppRoutes.wishlist),
-          ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.favorite_border),
+              tooltip: 'Wishlist',
+              onPressed: () => context.push(AppRoutes.wishlist),
+            ),
           IconButton(
             icon: const Icon(Icons.shopping_bag_outlined),
             tooltip: 'Cart',
             onPressed: () => context.push(AppRoutes.cart),
           ),
-          IconButton(
-            icon: const Icon(Icons.receipt_long_outlined),
-            tooltip: 'My Orders',
-            onPressed: () => context.push(AppRoutes.orders),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Account',
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.receipt_long_outlined),
+              tooltip: 'My Orders',
+              onPressed: () => context.push(AppRoutes.orders),
+            ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Account',
+              onPressed: () => context.push(AppRoutes.profile),
+            ),
+          if (!signedIn)
+            TextButton(
+              onPressed: () => context.push(AppRoutes.login),
+              child: const Text('Sign in'),
+            ),
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
@@ -135,9 +145,10 @@ class _HomePageState extends ConsumerState<HomePage> {
               empty: StateMessage(
                 icon: Icons.checkroom_outlined,
                 title: hasFilters ? 'Nothing matches yet' : 'No products yet',
-                message: hasFilters
-                    ? 'Try another category or brand.'
-                    : 'New pieces will appear here soon.',
+                message:
+                    hasFilters
+                        ? 'Try another category or brand.'
+                        : 'New pieces will appear here soon.',
                 actionLabel: hasFilters ? 'Clear filters' : null,
                 onAction: hasFilters ? _clearFilters : null,
               ),
@@ -217,8 +228,9 @@ class _SearchEntry extends StatelessWidget {
                   const SizedBox(width: AppSpacing.md),
                   Text(
                     'Search products',
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -251,8 +263,9 @@ class _FiltersUnavailable extends StatelessWidget {
           Expanded(
             child: Text(
               'Some filters could not be loaded.',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Reload filters')),
