@@ -20,16 +20,19 @@ const _product = ProductModel(
   category: CategoryModel(id: 1, name: 'Tops', slug: 'tops'),
 );
 
-Widget _wrap(Widget child) => MaterialApp(theme: AppTheme.lightTheme, home: Scaffold(body: child));
+Widget _wrap(Widget child) => MaterialApp(
+  theme: AppTheme.lightTheme,
+  home: Scaffold(body: child),
+);
 
 void main() {
   group('theme', () {
     test('uses the STYVA palette for primary actions and pages', () {
       final theme = AppTheme.lightTheme;
       expect(theme.colorScheme.primary, AppColors.charcoal);
-      expect(theme.colorScheme.onPrimary, AppColors.ivory);
-      expect(theme.scaffoldBackgroundColor, AppColors.ivory);
-      expect(theme.colorScheme.secondary, AppColors.sand);
+      expect(theme.colorScheme.onPrimary, AppColors.background);
+      expect(theme.scaffoldBackgroundColor, AppColors.background);
+      expect(theme.colorScheme.secondary, AppColors.stone);
     });
   });
 
@@ -38,28 +41,56 @@ void main() {
     expect(find.bySemanticsLabel('STYVA'), findsOneWidget);
   });
 
-  testWidgets('product image without a URL shows the labelled placeholder', (tester) async {
-    await tester.pumpWidget(_wrap(const SizedBox(width: 200, child: ProductImage(url: null, label: 'UNIQLO'))));
+  testWidgets('product image without a URL shows the labelled placeholder', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const SizedBox(
+          width: 200,
+          child: ProductImage(url: null, label: 'UNIQLO'),
+        ),
+      ),
+    );
 
-    expect(find.byIcon(Icons.checkroom_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.checkroom_outlined), findsNothing);
     expect(find.text('UNIQLO'), findsOneWidget);
   });
 
-  testWidgets('product image falls back gracefully when loading fails', (tester) async {
+  testWidgets('product image falls back gracefully when loading fails', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      _wrap(const SizedBox(width: 200, child: ProductImage(url: 'http://127.0.0.1:9/missing.png', label: 'UNIQLO'))),
+      _wrap(
+        const SizedBox(
+          width: 200,
+          child: ProductImage(
+            url: 'http://127.0.0.1:9/missing.png',
+            label: 'UNIQLO',
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
     // Network images fail in widget tests, which exercises the error path.
-    expect(find.byIcon(Icons.checkroom_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.checkroom_outlined), findsNothing);
+    expect(find.text('UNIQLO'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('product card shows brand, name and price and is tappable', (tester) async {
+  testWidgets('product card shows brand, name and price and is tappable', (
+    tester,
+  ) async {
     var tapped = false;
     await tester.pumpWidget(
-      _wrap(SizedBox(width: 180, height: 400, child: ProductCard(product: _product, onTap: () => tapped = true))),
+      _wrap(
+        SizedBox(
+          width: 180,
+          height: 400,
+          child: ProductCard(product: _product, onTap: () => tapped = true),
+        ),
+      ),
     );
 
     expect(find.text('UNIQLO'), findsWidgets);
@@ -70,7 +101,9 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3, 1.6, 2.0]) {
-    testWidgets('product card fits its grid tile at text scale $scale', (tester) async {
+    testWidgets('product card fits its grid tile at text scale $scale', (
+      tester,
+    ) async {
       final scaler = TextScaler.linear(scale);
       await tester.pumpWidget(
         MaterialApp(
@@ -98,7 +131,14 @@ void main() {
 
   testWidgets('error state offers Retry', (tester) async {
     var retried = false;
-    await tester.pumpWidget(_wrap(StateMessage.error(message: 'Network down', onRetry: () => retried = true)));
+    await tester.pumpWidget(
+      _wrap(
+        StateMessage.error(
+          message: 'Network down',
+          onRetry: () => retried = true,
+        ),
+      ),
+    );
 
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(find.text('Network down'), findsOneWidget);
@@ -108,7 +148,14 @@ void main() {
 
   testWidgets('status badge shows the status in capitals', (tester) async {
     await tester.pumpWidget(
-      _wrap(const Column(children: [StatusBadge(status: 'paid'), StatusBadge(status: 'pending')])),
+      _wrap(
+        const Column(
+          children: [
+            StatusBadge(status: 'paid'),
+            StatusBadge(status: 'pending'),
+          ],
+        ),
+      ),
     );
 
     expect(find.text('PAID'), findsOneWidget);

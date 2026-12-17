@@ -62,7 +62,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
               validator: (value) {
-                if (value == null || value.trim().isEmpty) return 'Full name is required';
+                if (value == null || value.trim().isEmpty)
+                  return 'Full name is required';
                 return null;
               },
             ),
@@ -74,7 +75,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email],
               validator: (value) {
-                if (value == null || value.trim().isEmpty) return 'Email is required';
+                if (value == null || value.trim().isEmpty)
+                  return 'Email is required';
                 if (!value.contains('@')) return 'Enter a valid email';
                 return null;
               },
@@ -111,11 +113,26 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             if (authState is AuthError) AuthErrorText(authState.message),
             ElevatedButton(
               onPressed: isLoading ? null : _submit,
-              child: isLoading ? const ButtonSpinner() : const Text('Create Account'),
+              child:
+                  isLoading
+                      ? const ButtonSpinner()
+                      : const Text('Create Account'),
             ),
             TextButton(
-              onPressed: () => context.go(AppRoutes.login),
+              onPressed: () {
+                final from =
+                    GoRouterState.of(context).uri.queryParameters['from'];
+                context.go(
+                  from == null
+                      ? AppRoutes.login
+                      : '${AppRoutes.login}?from=${Uri.encodeComponent(from)}',
+                );
+              },
               child: const Text('Already have an account? Login'),
+            ),
+            TextButton(
+              onPressed: () => context.go(AppRoutes.home),
+              child: const Text('Continue shopping'),
             ),
           ],
         ),

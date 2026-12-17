@@ -16,7 +16,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color background, Color foreground) = switch (status) {
       'paid' || 'delivered' => (const Color(0xFFE4EFE8), AppColors.success),
-      'packing' || 'shipping' => (AppColors.sand, AppColors.charcoal),
+      'packing' || 'shipping' => (AppColors.stone, AppColors.charcoal),
       'cancelled' => (const Color(0xFFF6E3E1), AppColors.error),
       _ => (AppColors.surfaceMuted, AppColors.charcoal),
     };

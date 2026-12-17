@@ -37,7 +37,7 @@ class AddressSummary extends StatelessWidget {
 }
 
 /// Marks the default address. Styled like the order status badges: charcoal
-/// on warm sand (6.6:1).
+/// on neutral stone (12.7:1).
 class DefaultAddressBadge extends StatelessWidget {
   const DefaultAddressBadge({super.key});
 
@@ -45,7 +45,7 @@ class DefaultAddressBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-      decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(color: AppColors.stone, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(
         'DEFAULT',
         semanticsLabel: 'Default',

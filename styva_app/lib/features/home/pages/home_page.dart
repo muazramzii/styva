@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../providers/product_provider.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/product_grid.dart';
 import '../../../shared/widgets/state_message.dart';
 import '../../../shared/widgets/styva_wordmark.dart';
@@ -32,6 +33,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final signedIn = ref.watch(isSignedInProvider);
     final productsAsync = ref.watch(productListProvider(_query));
     final categoriesAsync = ref.watch(categoryProvider);
     final brandsAsync = ref.watch(brandProvider);
@@ -48,26 +50,34 @@ class _HomePageState extends ConsumerState<HomePage> {
         titleSpacing: AppSpacing.page,
         title: const StyvaWordmark(),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.favorite_border),
-            tooltip: 'Wishlist',
-            onPressed: () => context.push(AppRoutes.wishlist),
-          ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.favorite_border),
+              tooltip: 'Wishlist',
+              onPressed: () => context.push(AppRoutes.wishlist),
+            ),
           IconButton(
             icon: const Icon(Icons.shopping_bag_outlined),
             tooltip: 'Cart',
             onPressed: () => context.push(AppRoutes.cart),
           ),
-          IconButton(
-            icon: const Icon(Icons.receipt_long_outlined),
-            tooltip: 'My Orders',
-            onPressed: () => context.push(AppRoutes.orders),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Account',
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.receipt_long_outlined),
+              tooltip: 'My Orders',
+              onPressed: () => context.push(AppRoutes.orders),
+            ),
+          if (signedIn)
+            IconButton(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Account',
+              onPressed: () => context.push(AppRoutes.profile),
+            ),
+          if (!signedIn)
+            TextButton(
+              onPressed: () => context.push(AppRoutes.login),
+              child: const Text('Sign in'),
+            ),
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
@@ -87,8 +97,15 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SliverToBoxAdapter(child: _EditorialHeader()),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
-                child: _SearchEntry(onTap: () => context.push(AppRoutes.discover)),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                ),
+                child: _SearchEntry(
+                  onTap: () => context.push(AppRoutes.discover),
+                ),
               ),
             ),
             if (categories.isNotEmpty)
@@ -120,6 +137,28 @@ class _HomePageState extends ConsumerState<HomePage> {
                   },
                 ),
               ),
+            if (productsAsync.valueOrNull?.isNotEmpty ?? false)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.xxl,
+                    AppSpacing.page,
+                    AppSpacing.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Shop the edit',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                      const Icon(Icons.arrow_downward, size: 18),
+                    ],
+                  ),
+                ),
+              ),
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
             ProductGridSliver(
               products: productsAsync,
@@ -127,8 +166,11 @@ class _HomePageState extends ConsumerState<HomePage> {
               onRetry: () => ref.invalidate(productListProvider(_query)),
               empty: StateMessage(
                 icon: Icons.checkroom_outlined,
-                title: hasFilters ? 'Nothing matches yet' : 'No products yet',
-                message: hasFilters ? 'Try another category or brand.' : 'New pieces will appear here soon.',
+                title: hasFilters ? 'Nothing matches yet' : 'Coming soon',
+                message:
+                    hasFilters
+                        ? 'Try another category or brand.'
+                        : 'The STYVA collection will appear here soon.',
                 actionLabel: hasFilters ? 'Clear filters' : null,
                 onAction: hasFilters ? _clearFilters : null,
               ),
@@ -147,18 +189,33 @@ class _EditorialHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.xxl,
+        AppSpacing.page,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('THE COLLECTION', style: AppTypography.eyebrow.copyWith(color: AppColors.sandDark)),
-          const SizedBox(height: AppSpacing.sm),
-          Text('Modern essentials,\nthoughtfully chosen.', style: textTheme.displaySmall),
-          const SizedBox(height: AppSpacing.sm),
           Text(
-            'Unisex pieces from the brands you love.',
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            'STYVA / THE EDIT',
+            style: AppTypography.eyebrow.copyWith(
+              color: AppColors.charcoal,
+              letterSpacing: 1.4,
+            ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('New arrivals', style: textTheme.displaySmall),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Clothing and essentials for everyday wear.',
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          const Divider(height: 1),
         ],
       ),
     );
@@ -180,23 +237,32 @@ class _SearchEntry extends StatelessWidget {
       child: Material(
         color: AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-          side: BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+          side: BorderSide(color: AppColors.outline),
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                  const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Text(
                     'Search products',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -218,13 +284,20 @@ class _FiltersUnavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.sm, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.lg,
+        AppSpacing.sm,
+        0,
+      ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               'Some filters could not be loaded.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Reload filters')),
@@ -254,9 +327,17 @@ class _FilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chips = <Widget>[
-      ChoiceChip(label: Text(allLabel), selected: selected == null, onSelected: (_) => onSelected(null)),
+      ChoiceChip(
+        label: Text(allLabel),
+        selected: selected == null,
+        onSelected: (_) => onSelected(null),
+      ),
       for (final (slug, name) in options)
-        ChoiceChip(label: Text(name), selected: selected == slug, onSelected: (_) => onSelected(slug)),
+        ChoiceChip(
+          label: Text(name),
+          selected: selected == slug,
+          onSelected: (_) => onSelected(slug),
+        ),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
@@ -265,7 +346,7 @@ class _FilterRow extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Text(label.toUpperCase(), style: AppTypography.eyebrow),
+            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
           ),
           const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
@@ -273,7 +354,11 @@ class _FilterRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: Row(
               children: [
-                for (final chip in chips) Padding(padding: const EdgeInsets.only(right: AppSpacing.sm), child: chip),
+                for (final chip in chips)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: chip,
+                  ),
               ],
             ),
           ),

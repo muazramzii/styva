@@ -19,9 +19,13 @@ class AuthState with _$AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier(this._authService, this._tokenStorage, SessionExpiryNotifier sessionExpiryNotifier)
-      : super(const AuthState.loading()) {
-    _sessionExpiryNotifier = sessionExpiryNotifier..addListener(_handleSessionExpired);
+  AuthNotifier(
+    this._authService,
+    this._tokenStorage,
+    SessionExpiryNotifier sessionExpiryNotifier,
+  ) : super(const AuthState.loading()) {
+    _sessionExpiryNotifier =
+        sessionExpiryNotifier..addListener(_handleSessionExpired);
     checkAuthStatus();
   }
 
@@ -53,8 +57,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> login({required String email, required String password}) async {
     state = const AuthState.loading();
     try {
-      final response = await _authService.login(email: email, password: password);
-      await _tokenStorage.saveTokens(access: response.access, refresh: response.refresh);
+      final response = await _authService.login(
+        email: email,
+        password: password,
+      );
+      await _tokenStorage.saveTokens(
+        access: response.access,
+        refresh: response.refresh,
+      );
       state = AuthState.authenticated(response.user);
     } catch (e) {
       state = AuthState.error(extractApiErrorMessage(e));
@@ -73,7 +83,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         email: email,
         password: password,
       );
-      await _tokenStorage.saveTokens(access: response.access, refresh: response.refresh);
+      await _tokenStorage.saveTokens(
+        access: response.access,
+        refresh: response.refresh,
+      );
       state = AuthState.authenticated(response.user);
     } catch (e) {
       state = AuthState.error(extractApiErrorMessage(e));
@@ -124,3 +137,7 @@ final currentUserProvider = Provider<UserModel?>((ref) {
   final state = ref.watch(authProvider);
   return state.maybeWhen(authenticated: (user) => user, orElse: () => null);
 });
+
+final isSignedInProvider = Provider<bool>(
+  (ref) => ref.watch(authProvider) is AuthAuthenticated,
+);

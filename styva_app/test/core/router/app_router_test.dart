@@ -21,52 +21,95 @@ void main() {
 
   group('resolveAuthRedirect - unauthenticated', () {
     for (final location in [
-      AppRoutes.splash,
-      AppRoutes.home,
-      AppRoutes.discover,
       AppRoutes.wishlist,
       AppRoutes.cart,
       AppRoutes.checkout,
       AppRoutes.profile,
     ]) {
-      test('redirects $location to /login', () {
-        final redirect = resolveAuthRedirect(authState: unauthenticated, location: location);
-        expect(redirect, AppRoutes.login);
+      test('redirects $location to /login and remembers destination', () {
+        final redirect = resolveAuthRedirect(
+          authState: unauthenticated,
+          location: location,
+        );
+        expect(
+          redirect,
+          '${AppRoutes.login}?from=${Uri.encodeComponent(location)}',
+        );
+      });
+    }
+
+    for (final location in [
+      AppRoutes.splash,
+      AppRoutes.home,
+      AppRoutes.discover,
+      '/product/1',
+    ]) {
+      test('allows public $location', () {
+        final redirect = resolveAuthRedirect(
+          authState: unauthenticated,
+          location: location,
+        );
+        expect(redirect, location == AppRoutes.splash ? AppRoutes.home : null);
       });
     }
 
     test('allows /login', () {
-      final redirect = resolveAuthRedirect(authState: unauthenticated, location: AppRoutes.login);
+      final redirect = resolveAuthRedirect(
+        authState: unauthenticated,
+        location: AppRoutes.login,
+      );
       expect(redirect, isNull);
     });
 
     test('allows /register', () {
-      final redirect = resolveAuthRedirect(authState: unauthenticated, location: AppRoutes.register);
+      final redirect = resolveAuthRedirect(
+        authState: unauthenticated,
+        location: AppRoutes.register,
+      );
       expect(redirect, isNull);
     });
 
-    test('redirects a resolved product detail path (not the raw :id template)', () {
-      // GoRouterState.matchedLocation is the concrete path actually
-      // navigated to (e.g. "/product/1"), never the route's ":id" template,
-      // so the guard must key off real paths like this one.
-      final redirect = resolveAuthRedirect(authState: unauthenticated, location: '/product/1');
-      expect(redirect, AppRoutes.login);
+    test('returns to a protected page after sign in', () {
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.login,
+        from: AppRoutes.cart,
+      );
+      expect(redirect, AppRoutes.cart);
+    });
+
+    test('rejects an external return destination', () {
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.login,
+        from: '//outside.example',
+      );
+      expect(redirect, AppRoutes.home);
     });
   });
 
   group('resolveAuthRedirect - authenticated', () {
     test('redirects splash to /home', () {
-      final redirect = resolveAuthRedirect(authState: authenticated, location: AppRoutes.splash);
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.splash,
+      );
       expect(redirect, AppRoutes.home);
     });
 
     test('redirects /login to /home', () {
-      final redirect = resolveAuthRedirect(authState: authenticated, location: AppRoutes.login);
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.login,
+      );
       expect(redirect, AppRoutes.home);
     });
 
     test('redirects /register to /home', () {
-      final redirect = resolveAuthRedirect(authState: authenticated, location: AppRoutes.register);
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.register,
+      );
       expect(redirect, AppRoutes.home);
     });
 
@@ -79,52 +122,91 @@ void main() {
       AppRoutes.profile,
     ]) {
       test('allows $location', () {
-        final redirect = resolveAuthRedirect(authState: authenticated, location: location);
+        final redirect = resolveAuthRedirect(
+          authState: authenticated,
+          location: location,
+        );
         expect(redirect, isNull);
       });
     }
 
     test('allows a resolved product detail path', () {
-      final redirect = resolveAuthRedirect(authState: authenticated, location: '/product/1');
+      final redirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: '/product/1',
+      );
       expect(redirect, isNull);
     });
   });
 
   group('resolveAuthRedirect - loading', () {
-    test('does not redirect away from splash while the auth check is in flight', () {
-      final redirect = resolveAuthRedirect(authState: loading, location: AppRoutes.splash);
-      expect(redirect, isNull);
-    });
+    test(
+      'does not redirect away from splash while the auth check is in flight',
+      () {
+        final redirect = resolveAuthRedirect(
+          authState: loading,
+          location: AppRoutes.splash,
+        );
+        expect(redirect, isNull);
+      },
+    );
 
-    test('does not redirect a protected route while the auth check is in flight', () {
-      final redirect = resolveAuthRedirect(authState: loading, location: AppRoutes.home);
-      expect(redirect, isNull);
-    });
+    test(
+      'does not redirect a protected route while the auth check is in flight',
+      () {
+        final redirect = resolveAuthRedirect(
+          authState: loading,
+          location: AppRoutes.home,
+        );
+        expect(redirect, isNull);
+      },
+    );
   });
 
   group('resolveAuthRedirect - no redirect loops', () {
     test('every redirect target resolves to null on the next evaluation', () {
-      // Unauthenticated always converges on /login.
-      final loginRedirect = resolveAuthRedirect(authState: unauthenticated, location: AppRoutes.login);
+      // Guests can remain on the login page.
+      final loginRedirect = resolveAuthRedirect(
+        authState: unauthenticated,
+        location: AppRoutes.login,
+      );
       expect(loginRedirect, isNull);
 
       // Authenticated always converges on /home.
-      final homeRedirect = resolveAuthRedirect(authState: authenticated, location: AppRoutes.home);
+      final homeRedirect = resolveAuthRedirect(
+        authState: authenticated,
+        location: AppRoutes.home,
+      );
       expect(homeRedirect, isNull);
     });
 
-    test('logging out from a protected route redirects to /login, which itself is stable', () {
-      final afterLogout = resolveAuthRedirect(authState: unauthenticated, location: AppRoutes.profile);
-      expect(afterLogout, AppRoutes.login);
+    test(
+      'logging out from a protected route redirects to /login, which itself is stable',
+      () {
+        final afterLogout = resolveAuthRedirect(
+          authState: unauthenticated,
+          location: AppRoutes.profile,
+        );
+        expect(
+          afterLogout,
+          '${AppRoutes.login}?from=${Uri.encodeComponent(AppRoutes.profile)}',
+        );
 
-      final stable = resolveAuthRedirect(authState: unauthenticated, location: afterLogout!);
-      expect(stable, isNull);
-    });
+        final stable = resolveAuthRedirect(
+          authState: unauthenticated,
+          location: AppRoutes.login,
+        );
+        expect(stable, isNull);
+      },
+    );
   });
 
   group('authStatusChanges', () {
     test('emits only when the kind of auth state changes', () async {
-      final updatedUser = user.copyWith(fullName: 'Jane Updated', phone: '0123456789');
+      final updatedUser = user.copyWith(
+        fullName: 'Jane Updated',
+        phone: '0123456789',
+      );
       final states = Stream<AuthState>.fromIterable([
         loading,
         authenticated,
@@ -132,31 +214,41 @@ void main() {
         unauthenticated,
       ]);
 
-      expect(
-        await authStatusChanges(states).toList(),
-        [loading.runtimeType, authenticated.runtimeType, unauthenticated.runtimeType],
-      );
+      expect(await authStatusChanges(states).toList(), [
+        loading.runtimeType,
+        authenticated.runtimeType,
+        unauthenticated.runtimeType,
+      ]);
     });
 
-    testWidgets('a profile update does not undo a pop on a pushed page', (tester) async {
+    testWidgets('a profile update does not undo a pop on a pushed page', (
+      tester,
+    ) async {
       final controller = StreamController<AuthState>();
       addTearDown(controller.close);
       final router = GoRouter(
         initialLocation: '/profile',
-        refreshListenable: GoRouterRefreshStream(authStatusChanges(controller.stream)),
+        refreshListenable: GoRouterRefreshStream(
+          authStatusChanges(controller.stream),
+        ),
         routes: [
           GoRoute(path: '/profile', builder: (_, __) => const Text('account')),
           GoRoute(
             path: '/profile/edit',
-            builder: (context, __) => TextButton(
-              onPressed: () {
-                // What EditProfileNotifier does on success: update the user,
-                // then the page pops itself.
-                controller.add(AuthState.authenticated(user.copyWith(fullName: 'Jane Updated')));
-                context.pop();
-              },
-              child: const Text('save'),
-            ),
+            builder:
+                (context, __) => TextButton(
+                  onPressed: () {
+                    // What EditProfileNotifier does on success: update the user,
+                    // then the page pops itself.
+                    controller.add(
+                      AuthState.authenticated(
+                        user.copyWith(fullName: 'Jane Updated'),
+                      ),
+                    );
+                    context.pop();
+                  },
+                  child: const Text('save'),
+                ),
           ),
         ],
       );

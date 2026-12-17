@@ -52,7 +52,11 @@ abstract class AppRoutes {
 /// back to, otherwise goes to [fallback]. A page opened directly by URL (e.g.
 /// a web refresh on /profile/edit) has nothing beneath it, and a bare
 /// `context.pop()` would throw there.
-void popOrGo<T extends Object?>(BuildContext context, String fallback, [T? result]) {
+void popOrGo<T extends Object?>(
+  BuildContext context,
+  String fallback, [
+  T? result,
+]) {
   if (context.canPop()) {
     context.pop(result);
   } else {
@@ -63,23 +67,42 @@ void popOrGo<T extends Object?>(BuildContext context, String fallback, [T? resul
 /// Pure redirect decision, kept separate from GoRouter wiring so it can be
 /// unit tested without spinning up a router or widget tree.
 ///
-/// Every screen requires authentication except /login and /register; the
-/// splash screen ('/') is where the auth-status check runs, so it resolves
-/// to /login or /home once that check completes rather than being a
-/// destination in its own right. Both branches converge to a stable route
-/// (login or home) on the very next evaluation, so this can't redirect-loop.
-String? resolveAuthRedirect({required AuthState authState, required String location}) {
+/// Browsing is public. Account-specific routes require a session.
+/// [from] keeps a guest's destination through login or registration.
+String? resolveAuthRedirect({
+  required AuthState authState,
+  required String location,
+  String? from,
+}) {
   if (authState is AuthLoading) return null;
 
   final isAuthenticated = authState is AuthAuthenticated;
-  final isAuthScreen = location == AppRoutes.login || location == AppRoutes.register;
+  final isAuthScreen =
+      location == AppRoutes.login || location == AppRoutes.register;
+  final isPublic =
+      location == AppRoutes.home ||
+      location == AppRoutes.discover ||
+      location == AppRoutes.product ||
+      location.startsWith('/product/');
 
   if (!isAuthenticated) {
-    return isAuthScreen ? null : AppRoutes.login;
+    if (location == AppRoutes.splash) return AppRoutes.home;
+    if (isAuthScreen || isPublic) return null;
+    return '${AppRoutes.login}?from=${Uri.encodeComponent(location)}';
   }
 
   if (isAuthScreen || location == AppRoutes.splash) {
-    return AppRoutes.home;
+    return from != null &&
+            from.startsWith('/') &&
+            !from.startsWith('//') &&
+            !from.contains('?') &&
+            !from.contains('#') &&
+            !from.contains('\\') &&
+            from != AppRoutes.login &&
+            from != AppRoutes.register &&
+            from != AppRoutes.splash
+        ? from
+        : AppRoutes.home;
   }
   return null;
 }
@@ -113,11 +136,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
-    refreshListenable: GoRouterRefreshStream(authStatusChanges(authNotifier.stream)),
+    refreshListenable: GoRouterRefreshStream(
+      authStatusChanges(authNotifier.stream),
+    ),
     redirect: (context, state) {
       return resolveAuthRedirect(
         authState: ref.read(authProvider),
         location: state.matchedLocation,
+        from: state.uri.queryParameters['from'],
       );
     },
     routes: [
@@ -149,9 +175,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.product,
         name: 'product',
-        builder: (context, state) => ProductPage(
-          productId: state.pathParameters['id']!,
-        ),
+        builder:
+            (context, state) =>
+                ProductPage(productId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.wishlist,
@@ -176,18 +202,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.orderDetail,
         name: 'order-detail',
-        builder: (context, state) => OrderDetailPage(orderId: state.pathParameters['id']!),
+        builder:
+            (context, state) =>
+                OrderDetailPage(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.orderConfirmation,
         name: 'order-confirmation',
-        builder: (context, state) => OrderConfirmationPage(orderId: state.pathParameters['id']!),
+        builder:
+            (context, state) =>
+                OrderConfirmationPage(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         // Development-only mock provider page; see MockPaymentPage.
         path: AppRoutes.mockPayment,
         name: 'mock-payment',
-        builder: (context, state) => MockPaymentPage(paymentId: state.pathParameters['id']!),
+        builder:
+            (context, state) =>
+                MockPaymentPage(paymentId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.profile,
@@ -217,7 +249,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.addressEdit,
         name: 'address-edit',
-        builder: (context, state) => AddressFormPage(addressId: state.pathParameters['id']!),
+        builder:
+            (context, state) =>
+                AddressFormPage(addressId: state.pathParameters['id']!),
       ),
     ],
   );

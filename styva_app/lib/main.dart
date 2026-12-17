@@ -50,11 +50,12 @@ class _PhoneWidthFrame extends StatelessWidget {
 /// and appear on Flutter's licence page.
 void _registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-      ['Cormorant Garamond'],
-      await rootBundle.loadString('assets/fonts/OFL-CormorantGaramond.txt'),
-    );
-    yield LicenseEntryWithLineBreaks(['Lato'], await rootBundle.loadString('assets/fonts/OFL-Lato.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Archivo',
+    ], await rootBundle.loadString('assets/fonts/OFL-Archivo.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Lato',
+    ], await rootBundle.loadString('assets/fonts/OFL-Lato.txt'));
   });
 }
 
