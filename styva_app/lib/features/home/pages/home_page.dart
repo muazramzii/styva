@@ -137,6 +137,28 @@ class _HomePageState extends ConsumerState<HomePage> {
                   },
                 ),
               ),
+            if (productsAsync.valueOrNull?.isNotEmpty ?? false)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.xxl,
+                    AppSpacing.page,
+                    AppSpacing.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Shop the edit',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                      const Icon(Icons.arrow_downward, size: 18),
+                    ],
+                  ),
+                ),
+              ),
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
             ProductGridSliver(
               products: productsAsync,
@@ -144,11 +166,11 @@ class _HomePageState extends ConsumerState<HomePage> {
               onRetry: () => ref.invalidate(productListProvider(_query)),
               empty: StateMessage(
                 icon: Icons.checkroom_outlined,
-                title: hasFilters ? 'Nothing matches yet' : 'No products yet',
+                title: hasFilters ? 'Nothing matches yet' : 'Coming soon',
                 message:
                     hasFilters
                         ? 'Try another category or brand.'
-                        : 'New pieces will appear here soon.',
+                        : 'The STYVA collection will appear here soon.',
                 actionLabel: hasFilters ? 'Clear filters' : null,
                 onAction: hasFilters ? _clearFilters : null,
               ),
@@ -169,21 +191,31 @@ class _EditorialHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
-        AppSpacing.xl,
+        AppSpacing.xxl,
         AppSpacing.page,
         0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('New arrivals', style: textTheme.displaySmall),
-          const SizedBox(height: AppSpacing.sm),
           Text(
-            'Unisex clothing, selected for everyday wear.',
+            'STYVA / THE EDIT',
+            style: AppTypography.eyebrow.copyWith(
+              color: AppColors.charcoal,
+              letterSpacing: 1.4,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('New arrivals', style: textTheme.displaySmall),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Clothing and essentials for everyday wear.',
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
+          const SizedBox(height: AppSpacing.xl),
+          const Divider(height: 1),
         ],
       ),
     );
@@ -205,14 +237,14 @@ class _SearchEntry extends StatelessWidget {
       child: Material(
         color: AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-          side: BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+          side: BorderSide(color: AppColors.outline),
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
@@ -314,7 +346,7 @@ class _FilterRow extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Text(label.toUpperCase(), style: AppTypography.eyebrow),
+            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
           ),
           const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(

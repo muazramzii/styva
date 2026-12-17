@@ -48,7 +48,7 @@ class AppTypography {
   static final TextTheme textTheme = TextTheme(
     displayLarge: _display(44, height: 1.05),
     displayMedium: _display(36),
-    displaySmall: _display(30),
+    displaySmall: _display(34, height: 1.08),
     headlineLarge: _display(28),
     headlineMedium: _display(24),
     headlineSmall: _display(21),
@@ -56,15 +56,15 @@ class AppTypography {
     titleMedium: _sans(16, FontWeight.w600, height: 1.35),
     titleSmall: _sans(14, FontWeight.w600, height: 1.35),
     bodyLarge: _sans(16, FontWeight.w400, height: 1.5),
-    bodyMedium: _sans(14, FontWeight.w400, height: 1.45),
+    bodyMedium: _sans(16, FontWeight.w400, height: 1.5),
     bodySmall: _sans(
-      12,
+      13,
       FontWeight.w400,
       height: 1.4,
       color: AppColors.textSecondary,
     ),
-    labelLarge: _sans(14, FontWeight.w600, spacing: 0.6),
-    labelMedium: _sans(12, FontWeight.w600, spacing: 0.8),
+    labelLarge: _sans(15, FontWeight.w600, spacing: 0.1),
+    labelMedium: _sans(13, FontWeight.w600, spacing: 0.1),
     labelSmall: _sans(
       11,
       FontWeight.w600,
@@ -81,15 +81,15 @@ class AppTypography {
     color: AppColors.textSecondary,
   );
   static final TextStyle brand = _sans(
-    11,
+    12,
     FontWeight.w600,
-    spacing: 1.2,
+    spacing: 0.4,
     color: AppColors.textSecondary,
   );
 
   /// Prices: same sans family, slightly heavier, tabular figures so columns line up.
   static final TextStyle price = _sans(
-    15,
+    16,
     FontWeight.w600,
   ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }

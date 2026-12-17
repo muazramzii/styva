@@ -20,9 +20,9 @@ class ProductCard extends StatelessWidget {
   static double textBlockHeight(TextScaler scaler) {
     const gaps = AppSpacing.sm + 2 + AppSpacing.xs;
     return gaps +
-        scaler.scale(11) * 1.4 +
-        2 * scaler.scale(14) * 1.45 +
-        scaler.scale(15) * 1.4 +
+        scaler.scale(12) * 1.4 +
+        2 * scaler.scale(16) * 1.5 +
+        scaler.scale(16) * 1.4 +
         2;
   }
 
@@ -36,7 +36,7 @@ class ProductCard extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,11 +44,11 @@ class ProductCard extends StatelessWidget {
             ProductImage(
               url: product.image,
               label: product.brand.name,
-              borderRadius: AppRadius.md,
+              borderRadius: AppRadius.sm,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              product.brand.name.toUpperCase(),
+              product.brand.name,
               style: AppTypography.brand,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
